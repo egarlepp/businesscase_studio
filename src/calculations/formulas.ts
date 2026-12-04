@@ -1,4 +1,4 @@
-import type { Inputs, Results } from '../types';
+import type { Results, ScalarInputKey } from '../types';
 
 export type FormulaFormat = 'money' | 'percent' | 'months' | 'ratio' | 'score' | 'fte';
 
@@ -8,7 +8,7 @@ export interface FormulaDef {
   /** Human-readable expression. Must describe what `engine.ts` actually computes. */
   expression: string;
   /** Inputs read directly by this formula. Verified against the engine by formulas.test.ts. */
-  inputs: (keyof Inputs)[];
+  inputs: ScalarInputKey[];
   /** Other formulas this one is built from. Formulas without dependencies are "leaf" formulas. */
   dependsOn?: string[];
   format: FormulaFormat;
@@ -36,7 +36,7 @@ const RECURRING_BENEFIT_IDS = [
   'techDebt',
 ];
 
-const BUILD_HOURS: (keyof Inputs)[] = [
+const BUILD_HOURS: ScalarInputKey[] = [
   'initialLaborHours',
   'discoveryHours',
   'architectureHours',
@@ -49,7 +49,7 @@ const BUILD_HOURS: (keyof Inputs)[] = [
   'aiDebuggingHours',
   'aiSecurityRemediationHours',
 ];
-const AI_CASH: (keyof Inputs)[] = [
+const AI_CASH: ScalarInputKey[] = [
   'aiInputTokens',
   'aiOutputTokens',
   'aiCachedTokens',
@@ -58,7 +58,7 @@ const AI_CASH: (keyof Inputs)[] = [
   'aiCachedRatePerMillion',
   'aiSubscriptions',
 ];
-const BASE_RUN_COST: (keyof Inputs)[] = [
+const BASE_RUN_COST: ScalarInputKey[] = [
   'monthlyHosting',
   'monthlyDatabase',
   'monthlyMonitoring',
@@ -71,7 +71,7 @@ const BASE_RUN_COST: (keyof Inputs)[] = [
   'annualGovernance',
   'annualSecurity',
 ];
-const HEALTH_SCORES: (keyof Inputs)[] = [
+const HEALTH_SCORES: ScalarInputKey[] = [
   'architectureScore',
   'testingScore',
   'documentationScore',
@@ -156,7 +156,7 @@ export const FORMULAS: FormulaDef[] = [
     id: 'productivity',
     label: 'Productivity',
     expression:
-      'users × (minutes saved per week ÷ 60) × loaded hourly rate × working weeks × adoption × realization',
+      'users × (minutes saved per week ÷ 60) × loaded hourly rate × working weeks × adoption × realization; summed per team, with each team’s own figures, when the case lists teams',
     inputs: [
       'users',
       'minutesSavedPerUserWeek',

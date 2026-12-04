@@ -15,7 +15,7 @@ import {
 import type { Audience } from '../../guide/audiences';
 import { suggestClaims } from '../../data/scope';
 import type { ClaimReview } from '../../guide/claimReview';
-import type { Inputs, Results } from '../../types';
+import type { Inputs, Results, ScalarInputKey } from '../../types';
 import type { Formatters } from '../format';
 
 interface ValueClaimsProps {
@@ -24,7 +24,7 @@ interface ValueClaimsProps {
   review: ClaimReview;
   audience: Audience | null;
   fmt: Formatters;
-  onChange: (key: keyof Inputs, value: string | number) => void;
+  onChange: (key: ScalarInputKey, value: string | number) => void;
 }
 
 const EVIDENCE_SHORT = { hard: 'Hard', 'semi-hard': 'Semi-hard', soft: 'Soft' } as const;

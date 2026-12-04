@@ -4,7 +4,14 @@ import { SCENARIOS, applyScenario } from '../data/defaults';
 import { SCOPE_QUESTIONS, moduleStatuses, TIER_LABELS } from '../data/scope';
 import { EVIDENCE_LABELS, baselineKey, getValueType } from '../data/valueTypes';
 import type { Audience } from '../guide/audiences';
-import type { AssumptionItem, CostBreakdown, Inputs, Results, ScenarioName } from '../types';
+import type {
+  AssumptionItem,
+  CostBreakdown,
+  Inputs,
+  Results,
+  ScalarInputKey,
+  ScenarioName,
+} from '../types';
 import { runSensitivity } from '../calculations/sensitivity';
 import { buildVsBuyHeadline, checklistTally } from '../ui/buildVsBuy';
 import { formatFormulaValue, formatInputValue } from '../ui/display';
@@ -310,6 +317,24 @@ function buildFacts(p: BriefingPackParams): string {
       ),
       '',
     );
+  if (r.teamBreakdown.length)
+    add(
+      `### User time savings by team (${scenario} scenario)`,
+      '',
+      'The Productivity line above is the sum of these teams. Each team has its own users, loaded hourly rate, minutes saved per week, adoption, and realization.',
+      '',
+      table(
+        ['Team', 'Users', 'Hours saved a year', 'Year one', 'Share'],
+        r.teamBreakdown.map((t, i) => [
+          mdCell(t.name.trim() || `Team ${i + 1}`),
+          fmt.number(t.users),
+          fmt.number(Math.round(t.hoursSavedYear)),
+          fmt.money(t.annualBenefit),
+          fmt.percent(t.share),
+        ]),
+      ),
+      '',
+    );
   if (r.oneTimeBenefitBreakdown.hiringDeferral > 0)
     add(
       `One-time benefit from deferred hiring, over the horizon: ${fmt.money(r.oneTimeBenefitBreakdown.hiringDeferral)}.`,
@@ -391,7 +416,7 @@ function buildFacts(p: BriefingPackParams): string {
   );
   if (sensitivity.length) {
     const pct = `${Math.round(SENSITIVITY_RANGE * 100)}%`;
-    const inputAt = (key: keyof Inputs, v: number) =>
+    const inputAt = (key: ScalarInputKey, v: number) =>
       formatInputValue(key, { ...modeled, [key]: v }, fmt);
     add(
       `### Sensitivity: the inputs that move NPV most (${scenario} scenario)`,

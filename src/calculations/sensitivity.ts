@@ -1,11 +1,12 @@
 import { RATE_KEYS } from '../data/defaults';
-import type { Inputs } from '../types';
+import type { Inputs, ScalarInputKey } from '../types';
 import { calculateBusinessCase } from './engine';
+import { scaleLinkedTeams } from './teams';
 
 export type SensitivityMetric = 'npv' | 'roi';
 
 /** Inputs flexed in the tornado analysis: the drivers most likely to move the case. */
-export const SENSITIVITY_DRIVERS: (keyof Inputs)[] = [
+export const SENSITIVITY_DRIVERS: ScalarInputKey[] = [
   'adoptionRate',
   'realizationRate',
   'users',
@@ -29,7 +30,7 @@ export const SENSITIVITY_DRIVERS: (keyof Inputs)[] = [
 ];
 
 export interface SensitivityRow {
-  key: keyof Inputs;
+  key: ScalarInputKey;
   lowInput: number;
   highInput: number;
   /** Metric value with the input flexed down / up. */
@@ -46,7 +47,7 @@ export interface SensitivityResult {
   rows: SensitivityRow[];
 }
 
-const RATES = new Set<keyof Inputs>([...RATE_KEYS, 'discountRate', 'technicalDebtReserveRate']);
+const RATES = new Set<ScalarInputKey>([...RATE_KEYS, 'discountRate', 'technicalDebtReserveRate']);
 
 function metricOf(inputs: Inputs, metric: SensitivityMetric): number {
   const r = calculateBusinessCase(inputs);
@@ -62,7 +63,7 @@ export function runSensitivity(
   base: Inputs,
   metric: SensitivityMetric,
   range: number,
-  drivers: (keyof Inputs)[] = SENSITIVITY_DRIVERS,
+  drivers: ScalarInputKey[] = SENSITIVITY_DRIVERS,
 ): SensitivityResult {
   if (!(range > 0 && range < 1)) throw new RangeError('range must be between 0 and 1 (exclusive)');
   const baseValue = metricOf(base, metric);
@@ -73,8 +74,15 @@ export function runSensitivity(
     const bound = (v: number) => (RATES.has(key) ? Math.min(Math.max(v, 0), 1) : v);
     const lowInput = bound(value * (1 - range));
     const highInput = bound(value * (1 + range));
-    const low = metricOf({ ...base, [key]: lowInput }, metric);
-    const high = metricOf({ ...base, [key]: highInput }, metric);
+    // A case-wide driver that teams override (users, rate, minutes, adoption, realization)
+    // flexes every team's figure by the same factor.
+    const flexed = (input: number, factor: number): Inputs => ({
+      ...base,
+      [key]: input,
+      teams: scaleLinkedTeams(base.teams, key, factor),
+    });
+    const low = metricOf(flexed(lowInput, 1 - range), metric);
+    const high = metricOf(flexed(highInput, 1 + range), metric);
     const swing = Math.abs(high - low);
     if (swing > 1e-9) rows.push({ key, lowInput, highInput, low, high, swing });
   }

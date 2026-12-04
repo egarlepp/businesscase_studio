@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+} from 'react';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -35,6 +43,7 @@ import {
   Users,
   X,
   type LucideIcon,
+  UsersRound,
 } from 'lucide-react';
 import {
   Area,
@@ -53,7 +62,7 @@ import { FORMULAS, getFormula } from './calculations/formulas';
 import { applyScenario, BUILD_VS_BUY_CATEGORY, SCENARIOS } from './data/defaults';
 import { buildCashFlowCsv, downloadFile, fileSlug } from './export/csv';
 import { createDraftFile, getBrowserStorage, parseDraftText } from './persistence/draft';
-import type { Inputs, ScenarioName } from './types';
+import type { ScalarInputKey, ScenarioName, TeamSegment } from './types';
 import { blankAssumption } from './data/assumptions';
 import { CaseTitle } from './ui/components/CaseTitle';
 import { useChartColors } from './theme/theme';
@@ -80,6 +89,8 @@ import { BriefingPackPanel } from './ui/components/BriefingPackPanel';
 import { ModuleNotice, ScopePanel, ScopeReport } from './ui/components/Scope';
 import { isSectionOff, moduleForSection } from './data/scope';
 import { ClaimsReport, ValueClaimsPanel } from './ui/components/ValueClaims';
+import { TeamsDashboard, TeamsReport } from './ui/components/TeamsDashboard';
+import { TeamsEditor } from './ui/components/TeamsEditor';
 import { reviewClaims } from './guide/claimReview';
 import { claimKey, isClaimed, type ValueTypeId } from './data/valueTypes';
 import { Walkthrough } from './ui/components/Walkthrough';
@@ -108,6 +119,7 @@ const SECTIONS: Array<[Section, LucideIcon]> = [
   ['Overview', BarChart3],
   ['Profile', BriefcaseBusiness],
   ['Benefits', Sparkles],
+  ['Teams', UsersRound],
   ['TCO', CircleDollarSign],
   ['Build vs Buy', ShoppingCart],
   ['AI Development', Bot],
@@ -117,6 +129,9 @@ const SECTIONS: Array<[Section, LucideIcon]> = [
   ['Actuals', Target],
   ['Reports', FileText],
 ];
+
+/** Case-wide fields that teams replace; hidden on Benefits while the case lists teams. */
+const TEAM_OVERRIDDEN_FIELDS = new Set<ScalarInputKey>(['minutesSavedPerUserWeek']);
 
 /** Browser preference: hide pages marked not applicable from the navigation. */
 const HIDE_OFF_PAGES_KEY = 'business-case-studio:hide-off-pages';
@@ -211,8 +226,9 @@ function App() {
     [base],
   );
 
-  const update = (key: keyof Inputs, value: string | number) =>
+  const update = (key: ScalarInputKey, value: string | number) =>
     setBase((current) => ({ ...current, [key]: value }));
+  const setTeams = (teams: TeamSegment[]) => setBase((current) => ({ ...current, teams }));
   /** Claims the value types chosen in the walkthrough. Never unclaims: the page owns that. */
   const claimTypes = useCallback(
     (ids: ValueTypeId[]) =>
@@ -437,7 +453,7 @@ function App() {
   );
 
   const groups = FIELD_GROUPS[section]?.filter((g) => !g.valueType || isClaimed(base, g.valueType));
-  const guideHighlights = new Set<keyof Inputs>(
+  const guideHighlights = new Set<ScalarInputKey>(
     guideOpen && guide.answers
       ? (stepsFor(guide.answers, base)
           .find((s) => s.id === guide.stepId)
@@ -857,6 +873,16 @@ function App() {
             </>
           )}
 
+          {section === 'Teams' && (
+            <TeamsDashboard
+              inputs={base}
+              results={r}
+              scenario={scenario}
+              fmt={fmt}
+              onEditTeams={() => setSection('Benefits')}
+            />
+          )}
+
           {section === 'Build vs Buy' && (
             <BuildVsBuyPanel
               inputs={modeled}
@@ -887,26 +913,42 @@ function App() {
                 />
               )}
               {groups.map((g) => (
-                <article className="panel form-panel" key={g.title}>
-                  <div className="panel-heading">
-                    <div>
-                      <PanelTitle icon={g.icon}>{g.title}</PanelTitle>
-                      <p>{g.description}</p>
+                <Fragment key={g.title}>
+                  <article className="panel form-panel">
+                    <div className="panel-heading">
+                      <div>
+                        <PanelTitle icon={g.icon}>{g.title}</PanelTitle>
+                        <p>{g.description}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="field-grid">
-                    {g.fields.map((def) => (
-                      <Field
-                        key={def.key}
-                        def={def}
-                        highlight={guideHighlights.has(def.key)}
-                        value={base[def.key]}
-                        fmt={fmt}
-                        onChange={update}
-                      />
-                    ))}
-                  </div>
-                </article>
+                    <div className="field-grid">
+                      {g.fields
+                        .filter(
+                          (def) => !(base.teams.length && TEAM_OVERRIDDEN_FIELDS.has(def.key)),
+                        )
+                        .map((def) => (
+                          <Field
+                            key={def.key}
+                            def={def}
+                            highlight={guideHighlights.has(def.key)}
+                            value={base[def.key]}
+                            fmt={fmt}
+                            onChange={update}
+                          />
+                        ))}
+                    </div>
+                  </article>
+                  {g.valueType === 'productivity' && (
+                    <TeamsEditor
+                      inputs={base}
+                      results={r}
+                      scenario={scenario}
+                      fmt={fmt}
+                      onChange={setTeams}
+                      onOpenDashboard={() => setSection('Teams')}
+                    />
+                  )}
+                </Fragment>
               ))}
             </section>
           )}
@@ -1242,6 +1284,7 @@ function App() {
                 {warningList}
               </article>
               <ClaimsReport inputs={modeled} results={r} review={claimReview} fmt={fmt} />
+              <TeamsReport results={r} scenario={scenario} fmt={fmt} />
               {r.buildVsBuy.configured && !isSectionOff(base, 'Build vs Buy') && (
                 <article className="panel span-2">
                   <PanelTitle icon={ShoppingCart}>Build versus buy</PanelTitle>

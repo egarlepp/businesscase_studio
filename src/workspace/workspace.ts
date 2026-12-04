@@ -5,10 +5,11 @@ import {
   blankInputs,
   defaultAssumptions,
   defaultInputs,
+  SCALAR_INPUT_KEYS,
 } from '../data/defaults';
+import { sameTeams } from '../calculations/teams';
 import { loadStoredDraft, type DraftState } from '../persistence/draft';
 import { SCOPE_INPUT_KEYS } from '../data/scope';
-import type { Inputs } from '../types';
 
 /**
  * Workspace mode, stored apart from the draft so that demo data never overwrites the user's own
@@ -26,7 +27,7 @@ export interface WorkspacePrefs {
 export function sampleDraft(): DraftState {
   return {
     caseName: '',
-    inputs: { ...defaultInputs },
+    inputs: { ...defaultInputs, teams: defaultInputs.teams.map((t) => ({ ...t })) },
     scenario: 'Expected',
     assumptions: defaultAssumptions.map((item) => ({ ...item })),
   };
@@ -34,7 +35,12 @@ export function sampleDraft(): DraftState {
 
 /** An empty case: no names, no figures, no assumptions. Returns fresh copies on every call. */
 export function blankDraft(): DraftState {
-  return { caseName: '', inputs: { ...blankInputs }, scenario: 'Expected', assumptions: [] };
+  return {
+    caseName: '',
+    inputs: { ...blankInputs, teams: [] },
+    scenario: 'Expected',
+    assumptions: [],
+  };
 }
 
 const SKIPPED_SAMPLE_KEYS = new Set<string>([
@@ -51,10 +57,13 @@ const SKIPPED_SAMPLE_KEYS = new Set<string>([
  */
 export function isSampleDraft(state: DraftState): boolean {
   if (state.caseName.trim()) return false;
-  const inputsMatch = (Object.keys(defaultInputs) as (keyof Inputs)[])
-    .filter((key) => !SKIPPED_SAMPLE_KEYS.has(key))
-    .every((key) => state.inputs[key] === defaultInputs[key]);
+  const inputsMatch = SCALAR_INPUT_KEYS.filter((key) => !SKIPPED_SAMPLE_KEYS.has(key)).every(
+    (key) => state.inputs[key] === defaultInputs[key],
+  );
   if (!inputsMatch) return false;
+  // Drafts saved before 0.11.0 have no teams; the sample's teams were added then.
+  if (state.inputs.teams.length && !sameTeams(state.inputs.teams, defaultInputs.teams))
+    return false;
   const core = (items: DraftState['assumptions']) =>
     JSON.stringify(items.filter((item) => item.category !== BUILD_VS_BUY_CATEGORY));
   return core(state.assumptions) === core(defaultAssumptions);
@@ -63,9 +72,8 @@ export function isSampleDraft(state: DraftState): boolean {
 /** True when any figure, name, or assumption differs from a blank case. */
 export function hasEnteredData(state: DraftState): boolean {
   if (state.caseName.trim() || state.assumptions.length > 0) return true;
-  return (Object.keys(blankInputs) as (keyof Inputs)[]).some(
-    (key) => state.inputs[key] !== blankInputs[key],
-  );
+  if (state.inputs.teams.length > 0) return true;
+  return SCALAR_INPUT_KEYS.some((key) => state.inputs[key] !== blankInputs[key]);
 }
 
 export function loadWorkspacePrefs(storage: Storage | undefined): WorkspacePrefs | null {

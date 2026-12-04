@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { defaultInputs } from '../data/defaults';
-import type { Inputs } from '../types';
+import { SCALAR_INPUT_KEYS, defaultInputs } from '../data/defaults';
+import type { Inputs, ScalarInputKey } from '../types';
 import { VALUE_TYPE_IDS, claimKey, getValueType } from '../data/valueTypes';
 import { fieldLocation } from '../ui/fields';
 import { calculateBusinessCase } from './engine';
 import { FORMULAS, getFormula } from './formulas';
 
-const numericKeys = (Object.keys(defaultInputs) as (keyof Inputs)[]).filter(
-  (k) => typeof defaultInputs[k] === 'number',
-);
+const numericKeys = SCALAR_INPUT_KEYS.filter((k) => typeof defaultInputs[k] === 'number');
 
 /** Probe values that make every listed input observable for a given formula. */
 const PROBES: Record<string, Partial<Inputs>> = {
   // 30 months sits inside the 36-month horizon; perturbing either side crosses the cap.
   hiringDeferral: { monthsDeferred: 30 },
+  // The case-wide productivity inputs apply only when the case lists no teams.
+  productivity: { teams: [] },
   // The additional value types are not claimed in the sample case; claim each to observe it.
   ...Object.fromEntries(
     VALUE_TYPE_IDS.filter((id) => !getValueType(id).core).map((id) => [id, { [claimKey(id)]: 1 }]),
@@ -23,7 +23,7 @@ const PROBES: Record<string, Partial<Inputs>> = {
 };
 
 /** Change a value enough to move any formula that reads it. */
-function perturb(key: keyof Inputs, value: number): number {
+function perturb(key: ScalarInputKey, value: number): number {
   if (key.endsWith('Score')) return value >= 3 ? 1 : 5;
   if (key === 'horizonYears') return value > 1 ? value - 1 : value + 1;
   return value === 0 ? 0.5 : value * 1.5;
@@ -69,7 +69,6 @@ describe('formula registry', () => {
 
 describe('field registry', () => {
   it('gives every input a UI location', () => {
-    for (const key of Object.keys(defaultInputs) as (keyof Inputs)[])
-      expect(fieldLocation(key), key).toBeDefined();
+    for (const key of SCALAR_INPUT_KEYS) expect(fieldLocation(key), key).toBeDefined();
   });
 });

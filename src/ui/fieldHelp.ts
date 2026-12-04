@@ -1,4 +1,4 @@
-import type { Inputs } from '../types';
+import type { ScalarInputKey } from '../types';
 
 export interface FieldHelp {
   /** One or two sentences: what the field means and how the model uses it. */
@@ -11,7 +11,7 @@ export interface FieldHelp {
  * Plain-language help for each editable input, shown in the info tooltip beside its label.
  * Kept apart from FIELD_GROUPS so page layout and copy can change independently.
  */
-export const FIELD_HELP: Partial<Record<keyof Inputs, FieldHelp>> = {
+export const FIELD_HELP: Partial<Record<ScalarInputKey, FieldHelp>> = {
   // Profile
   applicationName: { text: 'The name the case is presented under. Used in titles and reports.' },
   sponsor: {
@@ -38,7 +38,9 @@ export const FIELD_HELP: Partial<Record<keyof Inputs, FieldHelp>> = {
   costGrowthRate: {
     text: 'How much recurring run costs rise each year, for example from inflation or vendor price increases.',
   },
-  users: { text: 'People expected to use the application regularly once it is rolled out.' },
+  users: {
+    text: 'People expected to use the application regularly once it is rolled out. When the Benefits page lists teams, time savings use the team user counts instead.',
+  },
   managers: {
     text: 'Managers whose own time the application saves, counted separately from users.',
   },
@@ -62,7 +64,7 @@ export const FIELD_HELP: Partial<Record<keyof Inputs, FieldHelp>> = {
 
   // Benefits
   minutesSavedPerUserWeek: {
-    text: 'Time each active user saves per week. Multiplied by users, hourly rate, working weeks, adoption, and realization.',
+    text: 'Time each active user saves per week. Multiplied by users, hourly rate, working weeks, adoption, and realization. Hidden once you split users into teams, which each set their own.',
   },
   managerHoursSavedMonth: {
     text: 'Hours each manager saves per month, for example on reporting or approvals.',

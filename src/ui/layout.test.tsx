@@ -11,6 +11,7 @@ const SECTIONS = [
   'Overview',
   'Profile',
   'Benefits',
+  'Teams',
   'TCO',
   'Build vs Buy',
   'AI Development',

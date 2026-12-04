@@ -23,6 +23,17 @@ export const RECENT_RELEASES_SHOWN = 2;
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '0.11.0',
+    date: '2026-12-04',
+    title: 'Team breakouts for time savings',
+    changes: [
+      'Split users into teams on the Benefits page. Each team has its own users, loaded hourly rate, minutes saved per week, adoption, and realization, and user time savings add up across teams.',
+      'A new Teams page compares the teams: year-one value and value per user by team, hours saved, each team under all three scenarios, and the largest team.',
+      'Scenarios and the sensitivity analysis flex every team: Conservative and Upside scale each team’s adoption and realization, and flexing users, rate, or minutes moves every team.',
+      'Reports and the AI briefing pack include a time-savings-by-team table. Cases saved before this release open as one population, with the same results as before.',
+    ],
+  },
+  {
     version: '0.10.0',
     date: '2026-11-27',
     title: 'AI briefing pack for reports and decks',
@@ -60,14 +71,6 @@ export const CHANGELOG: readonly Release[] = [
     changes: [
       'Clear data now also resets the guided walkthrough: its setup answers and step progress are cleared, so the guide starts again from the setup questions.',
       'The walkthrough setup explains that questions 2, 4, 5 and 6 are the same as Scope on the Profile page.',
-    ],
-  },
-  {
-    version: '0.8.1',
-    date: '2026-11-27',
-    title: 'Tidier Scope questions',
-    changes: [
-      'The Scope questions on the Profile page now sit in two rows of four, with their answer boxes lined up, and wrap to two columns or one on smaller screens.',
     ],
   },
 ];

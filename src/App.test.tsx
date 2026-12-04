@@ -13,6 +13,7 @@ const SECTIONS = [
   'Overview',
   'Profile',
   'Benefits',
+  'Teams',
   'TCO',
   'Build vs Buy',
   'AI Development',
@@ -66,10 +67,10 @@ describe('App', () => {
     const user = userEvent.setup();
     render(<App />);
     const before = roiCard().textContent;
-    await goTo(user, 'Profile');
-    const users = screen.getByLabelText('Target users');
-    await user.clear(users);
-    await user.type(users, '200');
+    await goTo(user, 'Benefits');
+    const adoption = screen.getByLabelText('Adoption rate');
+    await user.clear(adoption);
+    await user.type(adoption, '40');
     await goTo(user, 'Overview');
     expect(roiCard().textContent).not.toBe(before);
   });

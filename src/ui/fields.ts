@@ -31,7 +31,7 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import type { Inputs } from '../types';
+import type { ScalarInputKey } from '../types';
 import { MODULES, SCOPE_QUESTIONS } from '../data/scope';
 import {
   VALUE_TYPES,
@@ -45,6 +45,7 @@ export type Section =
   | 'Overview'
   | 'Profile'
   | 'Benefits'
+  | 'Teams'
   | 'TCO'
   | 'Build vs Buy'
   | 'AI Development'
@@ -69,7 +70,7 @@ export type FieldKind =
   | 'scope';
 
 export interface FieldDef {
-  key: keyof Inputs;
+  key: ScalarInputKey;
   label: string;
   kind?: FieldKind;
 }
@@ -475,7 +476,7 @@ export interface FieldLocation {
   kind: FieldKind;
 }
 
-const locations = new Map<keyof Inputs, FieldLocation>();
+const locations = new Map<ScalarInputKey, FieldLocation>();
 for (const [section, groups] of Object.entries(FIELD_GROUPS) as [Section, FieldGroup[]][]) {
   for (const group of groups) {
     for (const field of group.fields) {
@@ -516,7 +517,7 @@ for (const m of MODULES)
   });
 
 /** Where an input is edited in the UI. Every key of `Inputs` has a location (enforced by tests). */
-export function fieldLocation(key: keyof Inputs): FieldLocation | undefined {
+export function fieldLocation(key: ScalarInputKey): FieldLocation | undefined {
   return locations.get(key);
 }
 

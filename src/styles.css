@@ -2240,3 +2240,48 @@ tbody th {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Teams: the team list on Benefits and the Teams page. */
+.teams-table th,
+.teams-table td {
+  padding: 8px 6px;
+  vertical-align: middle;
+}
+.teams-table tbody th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  min-width: 170px;
+}
+.teams-table td .input-wrap {
+  min-width: 96px;
+}
+.teams-table td.numeric,
+.teams-table tfoot td.numeric {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  font-weight: 600;
+}
+.teams-table tfoot th,
+.teams-table tfoot td,
+.teams-report tfoot th {
+  border-bottom: 0;
+}
+.teams-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.teams-actions small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.selected-col {
+  background: var(--accent-soft);
+}
+.teams-empty .primary {
+  margin-top: 12px;
+}

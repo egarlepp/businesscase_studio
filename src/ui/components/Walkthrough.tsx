@@ -24,7 +24,7 @@ import {
   type GuideAnswers,
 } from '../../guide/steps';
 import type { GuideState } from '../../guide/storage';
-import type { Inputs, Results } from '../../types';
+import type { Inputs, Results, ScalarInputKey } from '../../types';
 import { formatFormulaValue } from '../display';
 import { fieldLocation, SCORE_LABELS, type Section } from '../fields';
 import type { Formatters } from '../format';
@@ -38,7 +38,7 @@ interface WalkthroughProps {
   inputs: Inputs;
   results: Results;
   fmt: Formatters;
-  onApply: (key: keyof Inputs, value: string | number) => void;
+  onApply: (key: ScalarInputKey, value: string | number) => void;
   /** Claims the value types chosen in the setup questions (never unclaims others). */
   onClaim: (ids: ValueLever[]) => void;
   /** Model and claim guardrails currently raised; shown on the review step. */
@@ -46,7 +46,7 @@ interface WalkthroughProps {
 }
 
 /** Formats a value the way its input field shows it. */
-function formatInputValue(key: keyof Inputs, value: string | number, fmt: Formatters) {
+function formatInputValue(key: ScalarInputKey, value: string | number, fmt: Formatters) {
   if (typeof value === 'string') return value || '—';
   switch (fieldLocation(key)?.kind) {
     case 'money':
@@ -65,7 +65,7 @@ function formatInputValue(key: keyof Inputs, value: string | number, fmt: Format
 }
 
 /** Moves keyboard focus to an input and scrolls it into view, once the page has rendered. */
-function focusField(key: keyof Inputs) {
+function focusField(key: ScalarInputKey) {
   window.requestAnimationFrame(() => {
     const el = document.getElementById(`field-${key}`);
     if (!el) return;
@@ -369,7 +369,7 @@ function ExampleRow({
   example: ExampleInput;
   current: string | number;
   fmt: Formatters;
-  onApply: (key: keyof Inputs, value: string | number) => void;
+  onApply: (key: ScalarInputKey, value: string | number) => void;
 }) {
   const label = fieldLocation(example.key)?.label ?? example.key;
   const same = current === example.value;
