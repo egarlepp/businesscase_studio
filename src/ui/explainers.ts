@@ -1,5 +1,5 @@
 import { SCENARIO_MULTIPLIERS } from '../data/defaults';
-import type { Inputs, ScenarioName } from '../types';
+import type { ScalarInputKey, ScenarioName } from '../types';
 import { fieldLocation } from './fields';
 
 /** One-line purpose of each scenario, shown above its adjustments. */
@@ -22,7 +22,7 @@ function formatChange(multiplier: number): string {
 
 /** Plain-language description of what a scenario does to the inputs, built from the real multipliers. */
 export function explainScenario(name: ScenarioName): ScenarioExplainer {
-  const entries = Object.entries(SCENARIO_MULTIPLIERS[name]) as [keyof Inputs, number][];
+  const entries = Object.entries(SCENARIO_MULTIPLIERS[name]) as [ScalarInputKey, number][];
   return {
     summary: SCENARIO_SUMMARY[name],
     adjustments: entries.map(

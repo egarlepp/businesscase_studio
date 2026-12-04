@@ -1,5 +1,5 @@
 import type { FormulaDef } from '../calculations/formulas';
-import type { Inputs, Results } from '../types';
+import type { Inputs, Results, ScalarInputKey } from '../types';
 import { fieldLocation } from './fields';
 import type { Formatters } from './format';
 
@@ -22,7 +22,7 @@ export function formatFormulaValue(f: FormulaDef, r: Results, fmt: Formatters): 
   }
 }
 
-export function formatInputValue(key: keyof Inputs, inputs: Inputs, fmt: Formatters): string {
+export function formatInputValue(key: ScalarInputKey, inputs: Inputs, fmt: Formatters): string {
   const value = inputs[key];
   if (typeof value === 'string') return value;
   const kind = fieldLocation(key)?.kind;

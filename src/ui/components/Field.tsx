@@ -1,5 +1,5 @@
 import { ExternalLink, Info } from 'lucide-react';
-import type { Inputs } from '../../types';
+import type { ScalarInputKey } from '../../types';
 import { FIELD_HELP, searchUrl } from '../fieldHelp';
 import type { FieldDef } from '../fields';
 import { PREFERENCE_OPTIONS, SCORE_LABELS } from '../fields';
@@ -10,7 +10,7 @@ interface FieldProps {
   def: FieldDef;
   value: string | number;
   fmt: Formatters;
-  onChange: (key: keyof Inputs, value: string | number) => void;
+  onChange: (key: ScalarInputKey, value: string | number) => void;
   /** Marks the field as one the guided walkthrough is pointing at. */
   highlight?: boolean;
 }

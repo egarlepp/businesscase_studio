@@ -44,6 +44,16 @@ All rates (adoption, realization, margin, contribution, probabilities) are clamp
 | Opportunity coverage | additional opportunities × average deal value × win rate × gross margin × contribution × adoption   |
 | Risk reduction       | financial exposure × probability × expected risk reduction                                          |
 
+**Team breakout.** When the case lists teams (Benefits page), Productivity is the sum of the same
+formula per team, using each team's users, loaded hourly rate, minutes saved per week, adoption,
+and realization. The case-wide users, minutes saved, adoption, and realization no longer enter
+Productivity; adoption and realization still drive every other line, and the loaded hourly rate
+still values recovered capacity and rework. A case with no teams is one population, as before.
+Scenarios multiply each team's adoption and realization by the scenario's adoption and
+realization multipliers (capped at 100%). In the sensitivity analysis, flexing users, loaded
+hourly rate, minutes saved, adoption, or realization flexes the matching figure on every team by
+the same percentage.
+
 **Annual benefits** is the sum of all rows: the year-one recurring benefit. It drives the
 recurring benefit mix chart, time-to-market value, and the Actuals comparison.
 
@@ -434,8 +444,6 @@ Approval questions:
 
 ## Known limitations
 
-- **Single population.** Productivity uses one user group and one blended rate; team-specific
-  breakouts are planned.
 - **Currency formatting only.** Changing currency changes how amounts are displayed; it does not
   convert values.
 - **One-at-a-time sensitivity.** The tornado analysis does not capture interactions between

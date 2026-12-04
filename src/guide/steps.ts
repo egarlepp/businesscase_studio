@@ -1,4 +1,4 @@
-import type { Inputs } from '../types';
+import type { ScalarInputKey } from '../types';
 import type { Section } from '../ui/fields';
 import type { AudienceId, ValueLever } from './audiences';
 import { moduleForSection, type ScopeSource } from '../data/scope';
@@ -29,7 +29,7 @@ export const ANSWER_OPTIONS: { value: Answer; label: string }[] = [
 
 /** One example input: the value to show (and optionally apply) and why it is reasonable. */
 export interface ExampleInput {
-  key: keyof Inputs;
+  key: ScalarInputKey;
   value: number | string;
   why: string;
 }

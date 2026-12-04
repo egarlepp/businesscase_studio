@@ -5,8 +5,10 @@ import {
   VALUE_CLAIM_KEYS,
   blankInputs,
   defaultAssumptions,
+  SCALAR_INPUT_KEYS,
   SCENARIOS,
 } from '../data/defaults';
+import { parseTeams } from '../calculations/teams';
 import { CLAIM_KEYS, claimKey } from '../data/valueTypes';
 import { MODULE_KEYS, SCOPE_INPUT_KEYS, SCOPE_QUESTIONS, isTier } from '../data/scope';
 import { ASSUMPTION_STATUSES, CONFIDENCE_LEVELS } from '../data/assumptions';
@@ -15,8 +17,11 @@ import { normalizeCurrency } from '../ui/format';
 import type { AssumptionItem, Confidence, Inputs, Results, ScenarioName } from '../types';
 
 export const DRAFT_SCHEMA = 'business-case-studio/draft';
-/** Bump when the draft shape changes, and add a migration in `parseDraft`. */
-export const DRAFT_VERSION = 2;
+/**
+ * Bump when the draft shape changes, and add a migration in `parseDraft`. Format 3 adds the team
+ * list (`inputs.teams`); older formats open with no teams.
+ */
+export const DRAFT_VERSION = 3;
 export const STORAGE_KEY = 'business-case-studio:draft';
 
 const MAX_TEXT_LENGTH = 500;
@@ -101,13 +106,14 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * or costs the user never entered.
  */
 function parseInputs(raw: unknown, warnings: string[]): Inputs {
-  const inputs: Inputs = { ...blankInputs };
+  const inputs: Inputs = { ...blankInputs, teams: [] };
   if (!isRecord(raw)) {
     warnings.push('No inputs found; the case was opened blank.');
     return inputs;
   }
   const rejected: string[] = [];
-  for (const key of Object.keys(blankInputs) as (keyof Inputs)[]) {
+  inputs.teams = parseTeams(raw.teams, warnings);
+  for (const key of SCALAR_INPUT_KEYS) {
     if (!(key in raw)) continue;
     const value = raw[key];
     const expected = typeof blankInputs[key];
@@ -126,7 +132,8 @@ function parseInputs(raw: unknown, warnings: string[]): Inputs {
 
   // Migration: drafts saved before v0.4.0 have no build-vs-buy inputs. Leave the comparison
   // unconfigured instead of silently applying the illustrative vendor figures.
-  const migrated = new Set<string>();
+  // Drafts saved before format 3 have no teams: one population, as before.
+  const migrated = new Set<string>(['teams']);
   if (!BUILD_VS_BUY_KEYS.some((key) => key in raw)) {
     for (const key of BUY_COST_KEYS) inputs[key] = 0;
     BUILD_VS_BUY_KEYS.forEach((key) => migrated.add(key));

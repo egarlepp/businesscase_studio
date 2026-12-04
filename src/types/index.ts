@@ -3,7 +3,23 @@ import type { ValueClaimInputs, ValueTypeId, EvidenceClass } from '../data/value
 export type ScenarioName = 'Conservative' | 'Expected' | 'Upside';
 export type Confidence = 'Measured' | 'Validated' | 'Estimated' | 'Proxy' | 'Speculative';
 
+/** One team in the user population, with its own size, rate, time saved, and uptake. */
+export interface TeamSegment {
+  id: string;
+  name: string;
+  users: number;
+  loadedHourlyRate: number;
+  minutesSavedPerUserWeek: number;
+  adoptionRate: number;
+  realizationRate: number;
+}
+
 export interface Inputs extends ValueClaimInputs {
+  /**
+   * Team breakout for user time savings. Empty means one population described by `users`,
+   * `loadedHourlyRate`, `minutesSavedPerUserWeek`, `adoptionRate`, and `realizationRate`.
+   */
+  teams: TeamSegment[];
   applicationName: string;
   sponsor: string;
   department: string;
@@ -231,9 +247,25 @@ export interface CostBreakdown {
   technicalDebt: number;
 }
 
+/** Year-one user time savings for one team. */
+export interface TeamBenefit {
+  id: string;
+  name: string;
+  users: number;
+  hoursSavedYear: number;
+  annualBenefit: number;
+  /** Share of the productivity line, 0–1. */
+  share: number;
+}
+
+/** Inputs that hold a single number or text value (every input except the team list). */
+export type ScalarInputKey = Exclude<keyof Inputs, 'teams'>;
+
 export interface Results {
   /** Recurring benefits for year one; excludes one-time benefits such as deferred hiring. */
   annualBenefits: number;
+  /** Per-team user time savings; empty when the case lists no teams. */
+  teamBreakdown: TeamBenefit[];
   initialCost: number;
   annualRunCost: number;
   totalBenefits: number;

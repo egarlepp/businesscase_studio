@@ -10,10 +10,10 @@ import {
   type ModuleStatus,
 } from '../../data/scope';
 import { claimKey, getValueType, isClaimed } from '../../data/valueTypes';
-import type { Inputs } from '../../types';
+import type { Inputs, ScalarInputKey } from '../../types';
 import type { Section } from '../fields';
 
-type OnChange = (key: keyof Inputs, value: string | number) => void;
+type OnChange = (key: ScalarInputKey, value: string | number) => void;
 
 const AUTO = '';
 

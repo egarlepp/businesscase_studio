@@ -1,4 +1,5 @@
-import type { AssumptionItem, Inputs, ScenarioName } from '../types';
+import type { AssumptionItem, Inputs, ScalarInputKey, ScenarioName } from '../types';
+import { scaleLinkedTeams } from '../calculations/teams';
 import {
   BASELINE_KEYS,
   CLAIM_KEYS,
@@ -24,6 +25,28 @@ export const defaultInputs: Inputs = {
   benefitsGrowthRate: 0.04,
   costGrowthRate: 0.03,
   users: 80,
+  // The sample splits its 80 users into two teams whose time savings add up to the same
+  // productivity value as 80 users × 35 minutes × $85.
+  teams: [
+    {
+      id: 'sample-finance-ops',
+      name: 'Finance operations',
+      users: 30,
+      loadedHourlyRate: 95,
+      minutesSavedPerUserWeek: 40,
+      adoptionRate: 0.75,
+      realizationRate: 0.7,
+    },
+    {
+      id: 'sample-customer-support',
+      name: 'Customer support',
+      users: 50,
+      loadedHourlyRate: 77.5,
+      minutesSavedPerUserWeek: 32,
+      adoptionRate: 0.75,
+      realizationRate: 0.7,
+    },
+  ],
   managers: 8,
   loadedHourlyRate: 85,
   managerHourlyRate: 110,
@@ -182,13 +205,18 @@ export const BLANK_MODEL_SETTINGS = {
   annualProductiveHours: 1880,
 } as const satisfies Partial<Inputs>;
 
+/** Every input except the team list, in declaration order. */
+export const SCALAR_INPUT_KEYS = (Object.keys(defaultInputs) as (keyof Inputs)[]).filter(
+  (key): key is ScalarInputKey => key !== 'teams',
+);
+
 /** Neutral technical-health score (3, "Moderate") used until the user assesses each area. */
 export const UNASSESSED_SCORE = 3;
 
 /** An empty business case: no names, no figures, neutral technical-health scores. */
 export const blankInputs: Inputs = (() => {
-  const blank = { ...defaultInputs };
-  for (const key of Object.keys(blank) as (keyof Inputs)[]) {
+  const blank: Inputs = { ...defaultInputs, teams: [] };
+  for (const key of SCALAR_INPUT_KEYS) {
     const value = blank[key];
     if (typeof value === 'string') (blank[key] as string) = '';
     else if (key.endsWith('Score')) (blank[key] as number) = UNASSESSED_SCORE;
@@ -205,7 +233,7 @@ export const BUY_COST_KEYS = [
   'buyImplementationCost',
   'buyIntegrationCost',
   'buyTrainingCost',
-] as const satisfies readonly (keyof Inputs)[];
+] as const satisfies readonly ScalarInputKey[];
 
 /** Every input added for build versus buy (v0.4.0). Drafts saved earlier have none of them. */
 export const BUILD_VS_BUY_KEYS = [
@@ -219,7 +247,7 @@ export const BUILD_VS_BUY_KEYS = [
   'bvbVendorLockIn',
   'bvbExitCost',
   'bvbSecurity',
-] as const satisfies readonly (keyof Inputs)[];
+] as const satisfies readonly ScalarInputKey[];
 
 /** Inputs for the additional value types (v0.6.0). Drafts saved earlier have none of them. */
 export const VALUE_TYPE_DRIVER_KEYS = [
@@ -250,10 +278,10 @@ export const VALUE_TYPE_DRIVER_KEYS = [
   'strategicAnnualValue',
   'pilotSuccessThreshold',
   'killCriterion',
-] as const satisfies readonly (keyof Inputs)[];
+] as const satisfies readonly ScalarInputKey[];
 
 /** Every input added for value claims (v0.6.0): drivers plus claim, evidence, and baseline. */
-export const VALUE_CLAIM_KEYS: readonly (keyof Inputs)[] = [
+export const VALUE_CLAIM_KEYS: readonly ScalarInputKey[] = [
   ...VALUE_TYPE_DRIVER_KEYS,
   ...CLAIM_KEYS,
   ...EVIDENCE_KEYS,
@@ -320,7 +348,7 @@ export const defaultAssumptions: AssumptionItem[] = [
   },
 ];
 
-export const SCENARIO_MULTIPLIERS: Record<ScenarioName, Partial<Record<keyof Inputs, number>>> = {
+export const SCENARIO_MULTIPLIERS: Record<ScenarioName, Partial<Record<ScalarInputKey, number>>> = {
   Conservative: {
     adoptionRate: 0.8,
     realizationRate: 0.8,
@@ -382,16 +410,20 @@ export const RATE_KEYS = [
   'retentionLift',
   'retentionAttribution',
   'forecastImprovement',
-] as const satisfies readonly (keyof Inputs)[];
+] as const satisfies readonly ScalarInputKey[];
 
 export const SCENARIOS: readonly ScenarioName[] = ['Conservative', 'Expected', 'Upside'];
 
 export function applyScenario(base: Inputs, scenario: ScenarioName): Inputs {
   const next = { ...base };
   for (const [key, multiplier] of Object.entries(SCENARIO_MULTIPLIERS[scenario])) {
-    const typedKey = key as keyof Inputs;
-    if (typeof base[typedKey] === 'number')
+    const typedKey = key as ScalarInputKey;
+    if (typeof base[typedKey] === 'number') {
       (next[typedKey] as number) = Number(base[typedKey]) * Number(multiplier);
+      // Teams override the case-wide adoption and realization for time savings, so the
+      // scenario flexes each team's figure by the same multiplier.
+      next.teams = scaleLinkedTeams(next.teams, typedKey, Number(multiplier));
+    }
   }
   for (const key of RATE_KEYS) next[key] = Math.min(next[key], 1);
   return next;

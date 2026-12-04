@@ -307,3 +307,29 @@ describe('browser storage', () => {
     expect(saveStoredDraft(storage, state)).toBe(false);
   });
 });
+
+describe('team breakout in drafts', () => {
+  it('round-trips teams through a saved file', () => {
+    const file = createDraftFile(state, calculateBusinessCase(state.inputs), '0.11.0');
+    expect(file.version).toBe(3);
+    const parsed = parseDraftText(JSON.stringify(file));
+    expect(parsed.ok && parsed.state.inputs.teams).toEqual(defaultInputs.teams);
+  });
+
+  it('opens a format 2 file without teams as one population, with no missing-field warning', () => {
+    const { teams: _omit, ...older } = defaultInputs;
+    void _omit;
+    const parsed = parseDraft({
+      schema: DRAFT_SCHEMA,
+      version: 2,
+      caseName: '',
+      inputs: older,
+      scenario: 'Expected',
+      assumptions: [],
+    });
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.state.inputs.teams).toEqual([]);
+    expect(parsed.warnings.join(' ')).not.toMatch(/teams/);
+  });
+});

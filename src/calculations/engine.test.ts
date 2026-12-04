@@ -43,6 +43,7 @@ describe('calculateBusinessCase', () => {
     const r = calculateBusinessCase({
       ...defaultInputs,
       users: 0,
+      teams: [],
       managers: 0,
       reconciliationHoursSavedMonth: 0,
       capacityHoursRecoveredYear: 0,
@@ -92,6 +93,7 @@ describe('deferred hiring', () => {
   const deferralOnly = {
     ...defaultInputs,
     users: 0,
+    teams: [],
     managers: 0,
     reconciliationHoursSavedMonth: 0,
     capacityHoursRecoveredYear: 0,
@@ -313,6 +315,7 @@ describe('calculateActuals', () => {
     const zero = calculateBusinessCase({
       ...defaultInputs,
       users: 0,
+      teams: [],
       managers: 0,
       reconciliationHoursSavedMonth: 0,
       capacityHoursRecoveredYear: 0,

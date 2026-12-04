@@ -17,6 +17,7 @@ import {
   type ValueTypeId,
 } from '../data/valueTypes';
 import { scopeWarnings } from '../data/scope';
+import { teamBreakdown as buildTeamBreakdown, teamUserTotal } from './teams';
 const clamp = (v: number, min = 0, max = 1) => Math.min(Math.max(v, min), max);
 const positive = (v: number) => Math.max(v, 0);
 const formatPercent = (v: number) => `${Math.round(v * 1000) / 10}%`;
@@ -265,14 +266,18 @@ export function calculateBusinessCase(raw: Inputs): Results {
   const productivityOn = gate('productivity'),
     capacityOn = gate('capacity'),
     revenueOn = gate('revenue');
-  const productivity =
-    productivityOn *
-    raw.users *
-    (raw.minutesSavedPerUserWeek / 60) *
-    raw.loadedHourlyRate *
-    raw.workWeeks *
-    adoption *
-    realization;
+  // User time savings: summed per team when the case lists teams, otherwise one population
+  // at the case-wide figures.
+  const teamBreakdown = buildTeamBreakdown(raw, productivityOn);
+  const productivity = raw.teams.length
+    ? teamBreakdown.reduce((sum, t) => sum + t.annualBenefit, 0)
+    : productivityOn *
+      raw.users *
+      (raw.minutesSavedPerUserWeek / 60) *
+      raw.loadedHourlyRate *
+      raw.workWeeks *
+      adoption *
+      realization;
   const management =
     productivityOn *
     raw.managers *
@@ -542,6 +547,15 @@ export function calculateBusinessCase(raw: Inputs): Results {
   const warnings: string[] = [];
   if (raw.adoptionRate >= 1)
     warnings.push('Adoption is modeled at 100%; use a phased rollout assumption.');
+  const fullAdoptionTeams = raw.teams.filter((t) => t.adoptionRate >= 1 && t.users > 0);
+  if (fullAdoptionTeams.length)
+    warnings.push(
+      `Adoption is modeled at 100% for ${fullAdoptionTeams.map((t) => t.name || 'an unnamed team').join(', ')}; use a phased rollout assumption.`,
+    );
+  if (raw.teams.length && raw.users > 0 && teamUserTotal(raw.teams) !== raw.users)
+    warnings.push(
+      `Teams list ${teamUserTotal(raw.teams).toLocaleString('en-US')} users but the profile lists ${raw.users.toLocaleString('en-US')}; time savings use the team figures.`,
+    );
   if (raw.contributionRate > 0.25)
     warnings.push('Revenue contribution exceeds 25%; document causal evidence.');
   if (raw.technicalDebtReserveRate === 0) warnings.push('No technical debt reserve is included.');
@@ -582,6 +596,7 @@ export function calculateBusinessCase(raw: Inputs): Results {
 
   return {
     annualBenefits,
+    teamBreakdown,
     initialCost,
     annualRunCost,
     totalBenefits,
