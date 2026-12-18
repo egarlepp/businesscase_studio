@@ -23,6 +23,14 @@ export const RECENT_RELEASES_SHOWN = 2;
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '0.11.1',
+    date: '2026-12-18',
+    title: 'New license: MIT with the Commons Clause',
+    changes: [
+      'Business Case Studio is now licensed under MIT with the Commons Clause. You can still use, change and share it for free, including inside a company, but you may not sell it or a changed copy, or charge for hosting or support whose value comes mostly from it. Earlier versions keep the plain MIT License.',
+    ],
+  },
+  {
     version: '0.11.0',
     date: '2026-12-04',
     title: 'Team breakouts for time savings',
@@ -62,15 +70,6 @@ export const CHANGELOG: readonly Release[] = [
     changes: [
       "What's new opens on the two latest releases. Select Show older releases to see the rest.",
       'Release notes now keep only the five most recent releases.',
-    ],
-  },
-  {
-    version: '0.8.2',
-    date: '2026-11-27',
-    title: 'Clear data restarts the walkthrough',
-    changes: [
-      'Clear data now also resets the guided walkthrough: its setup answers and step progress are cleared, so the guide starts again from the setup questions.',
-      'The walkthrough setup explains that questions 2, 4, 5 and 6 are the same as Scope on the Profile page.',
     ],
   },
 ];
