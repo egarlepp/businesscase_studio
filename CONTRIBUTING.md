@@ -68,4 +68,5 @@ See [SECURITY.md](SECURITY.md). Do not file public issues for vulnerabilities.
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions are licensed under the [MIT License with the Commons Clause License Condition v1.0](LICENSE), as the
+rest of the project is.

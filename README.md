@@ -1,7 +1,7 @@
 # Business Case Studio
 
 [![CI](https://github.com/egarlepp/businesscase_studio/actions/workflows/ci.yml/badge.svg)](https://github.com/egarlepp/businesscase_studio/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT + Commons Clause](https://img.shields.io/badge/License-MIT%20%2B%20Commons%20Clause-blue.svg)](LICENSE)
 
 Model the ROI, total cost of ownership, risk, and realized value of internally developed,
 AI-assisted, and vibe-coded applications.
@@ -203,4 +203,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT with the Commons Clause](LICENSE) License Condition v1.0.
+
+In short: you may use, change and share Business Case Studio, including inside a company, for
+free. You may not sell it or a changed copy of it, or charge for hosting, support or consulting
+whose value comes entirely or substantially from it. Because of that condition this is a
+source-available license, not an OSI-approved open-source one. Versions published before v0.11.1
+were released under the plain MIT License and stay under it. This summary is not legal advice; the
+LICENSE file is what applies.
